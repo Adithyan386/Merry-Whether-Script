@@ -5,4 +5,4 @@ for _,k in ipairs({'menu','lobby','invite'}) do
   RC.ui(k,d)
  end)
 end
-RegisterCommand('mwleave',function() RC.emit('action',RC.sid and 'abandon' or 'leave') end,false)
+RegisterCommand(Config.Commands.Leave,function() RC.emit('action',RC.sid and 'abandon' or 'leave') end,false)

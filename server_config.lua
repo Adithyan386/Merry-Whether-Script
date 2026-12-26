@@ -1,15 +1,8 @@
--- Optional private server.cfg setting. Use set, never setr or sets.
-local logUrl = GetConvar('lx_merryweather_webhook', '')
-ServerConfig = {Webhooks = {
- Enabled=logUrl~="",
- RobberyStarted=logUrl,
- RobberyCompleted=logUrl,
- RobberyFailed=logUrl,
- PlayerEliminated=logUrl,
- RewardLogs=logUrl,
- SuspiciousActivity=logUrl,
- AdminLogs=logUrl
-}}
-MW={prefix='lx_merryweather_v2:', groups={}, invites={}, cd={}, rate={}, recovering={}}
--- Only create missing tables. Never drop, truncate or alter an existing table.
-ServerConfig.CreateMissingTables=true
+-- Resolve the secret only on the server. All public settings live in config.lua.
+local logs=Config.Logs
+local url=GetConvar(logs.Convar,'')
+ServerConfig={CreateMissingTables=Config.CreateMissingTables, Webhooks={Enabled=logs.Enabled and url~=''}}
+for event,enabled in pairs(logs.Events) do
+ if enabled then ServerConfig.Webhooks[event]=url end
+end
+MW={prefix='lx_scripts_merry_whether_v2:', groups={}, invites={}, cd={}, rate={}, recovering={}}

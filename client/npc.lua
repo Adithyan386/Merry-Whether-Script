@@ -54,11 +54,11 @@ local function setup(p,d)
  SetPedCombatAttributes(p,1,false)
  SetPedCombatAttributes(p,13,true)
  SetPedCombatAttributes(p,46,true)
- SetPedCombatMovement(p,3)
- SetPedCombatRange(p,1)
+ SetPedCombatMovement(p,Config.Assault.CombatMovement)
+ SetPedCombatRange(p,Config.Assault.CombatRange)
  SetPedCombatAbility(p,base.CombatAbility)
  SetPedAccuracy(p,math.min(mod.MaxAccuracy,scaled('Accuracy')+Config.Assault.AccuracyBonus))
- SetPedSeeingRange(p,Config.HeistRadius*1.5)
+ SetPedSeeingRange(p,Config.HeistRadius*Config.Assault.VisionMultiplier)
  SetPedHearingRange(p,Config.HeistRadius)
  local hp=100+scaled('Health') -- 100 base plus usable HP
  SetPedMaxHealth(p,hp)
@@ -67,8 +67,8 @@ local function setup(p,d)
   SetPedArmour(p,scaled('Armour'))
   Entity(p).state:set('rcMWInit',true,true)
  end
- if not HasPedGotWeapon(p,joaat(d.gun),false) then GiveWeaponToPed(p,joaat(d.gun),999,false,true) end
- SetPedInfiniteAmmo(p,true,joaat(d.gun))
+ if not HasPedGotWeapon(p,joaat(d.gun),false) then GiveWeaponToPed(p,joaat(d.gun),Config.Assault.Ammo,false,true) end
+ SetPedInfiniteAmmo(p,Config.Assault.InfiniteAmmo,joaat(d.gun))
 end
 local A=Config.Assault
 
@@ -90,7 +90,7 @@ local function chooseTarget(d,origin,list)
  local best,score
  for _,row in ipairs(list or targets()) do
   local dist=#(row.pos-origin)
-  if (d.slot-1)%#R.targets==row.index-1 then dist=dist*0.65 end
+  if (d.slot-1)%#R.targets==row.index-1 then dist=dist*A.TargetWeight end
   if not score or dist<score then best,score=row,dist end
  end
  if best then return best.ped,best.pos end
@@ -128,16 +128,16 @@ local function update(p,d,list)
   rec.arrived=true
   Entity(p).state:set('rcMWArrived',true,true)
  end
- while rec.route[rec.waypoint] and #(origin-rec.route[rec.waypoint])<2.5 do
+ while rec.route[rec.waypoint] and #(origin-rec.route[rec.waypoint])<A.WaypointRadius do
   rec.waypoint=rec.waypoint+1
  end
- if #(origin-rec.pos)>1.2 then
+ if #(origin-rec.pos)>Config.Spawn.MoveThreshold then
   rec.pos=origin rec.moved=now rec.stalls=0 rec.blockedAt=now
  end
  local shooting=IsPedShooting(p)
  if shooting or (visible and IsPedInCombat(p,target) and rec.stalls<2) or IsPedRagdoll(p) or IsPedInCover(p,false) then
   rec.blockedAt=now
- elseif now-rec.blockedAt>=Config.Spawn.BlockedMs and now-(rec.reported or -10000)>3500 then
+ elseif now-rec.blockedAt>=Config.Spawn.BlockedMs and now-(rec.reported or -10000)>Config.Spawn.ReportMs then
   rec.reported=now
   R.emit('blocked',d.sid,rec.net,d.w)
  end
@@ -168,7 +168,7 @@ local function update(p,d,list)
   TaskCombatPed(p,target,0,16)
  elseif mode=='advance' and TaskGoToCoordWhileAimingAtEntity then
   TaskGoToCoordWhileAimingAtEntity(p,goal.x,goal.y,goal.z,target,A.RunSpeed,true,1.5,2.0,true,0,true,
-   joaat('FIRING_PATTERN_BURST_FIRE'),A.RetaskMs+1000)
+   joaat(A.FiringPattern),A.RetaskMs+1000)
  else
   TaskFollowNavMeshToCoord(p,goal.x,goal.y,goal.z,A.RunSpeed,A.RetaskMs+1500,1.5,0,0.0)
  end
@@ -212,7 +212,7 @@ CreateThread(function()
   if R.sid then
    local now=GetGameTimer()
    if not R.nextScan or now>=R.nextScan then
-    R.nextScan=now+2500
+    R.nextScan=now+A.ScanMs
     for _,p in ipairs(GetGamePool('CPed')) do
      if not IsPedAPlayer(p) and NetworkGetEntityIsNetworked(p) and not IsEntityDead(p) then
       local d=Entity(p).state.rcMWGuard

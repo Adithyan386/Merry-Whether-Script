@@ -9,10 +9,10 @@ local function pump()
  busy=true
  local entry=queue[1]
  PerformHttpRequest(entry.url,function(code,_,headers)
-  local delay=600
+  local delay=Config.Logs.DelayMs
   entry.n=entry.n+1
   if code>=200 and code<300 then table.remove(queue,1)
-  elseif entry.n>=5 then print('MW webhook delivery failed',code) table.remove(queue,1)
+  elseif entry.n>=Config.Logs.RetryLimit then print('MW webhook delivery failed',code) table.remove(queue,1)
   else delay=math.max(1000*2^entry.n,1000*(tonumber((headers or {})['retry-after']) or 0)) end
   SetTimeout(delay,function() busy=false pump() end)
  end,'POST',entry.data,{['Content-Type']='application/json'})
@@ -20,8 +20,8 @@ end
 function M.log(kind,msg)
  local w=ServerConfig.Webhooks
  if Config.Debug then print(kind,msg) end
- if not w.Enabled or not w[kind] or w[kind]=='' or #queue>=200 then return end
- queue[#queue+1]={url=w[kind],n=0,data=json.encode({allowed_mentions={parse={}},embeds={{title='LX Merryweather V2 • '..kind,color=colors[kind],description=msg,timestamp=os.date('!%Y-%m-%dT%H:%M:%SZ')}}})}
+ if not w.Enabled or not w[kind] or w[kind]=='' or #queue>=Config.Logs.QueueLimit then return end
+ queue[#queue+1]={url=w[kind],n=0,data=json.encode({allowed_mentions={parse={}},embeds={{title=Config.Name..' • '..kind,color=colors[kind],description=msg,timestamp=os.date('!%Y-%m-%dT%H:%M:%SZ')}}})}
  pump()
 end
 function M.report(s,kind)

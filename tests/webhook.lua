@@ -1,4 +1,6 @@
-Config={Debug=false}
+function vector3(x,y,z)return {x=x,y=y,z=z} end
+vector4=vector3
+dofile('config.lua')
 function GetConvar(k,v) assert(k=='lx_merryweather_webhook') return v end
 dofile('server_config.lua')
 assert(not ServerConfig.Webhooks.Enabled and ServerConfig.Webhooks.RobberyStarted=='')
@@ -11,7 +13,7 @@ json={encode=function(obj) return obj.embeds[1].title end}
 function SetTimeout(_,fn) fn() end
 function PerformHttpRequest(dest,done,method,data,headers)
  assert(dest==url and method=='POST' and headers['Content-Type']=='application/json')
- assert(data:find('LX Merryweather V2',1,true))
+ assert(data:find('LX scripts Merry whether V2',1,true))
  count=count+1
  done(204)
 end

@@ -43,10 +43,10 @@ function M.settle(s)
  assert(M.commit(q))
 end
 -- Accounting only. Verify the external balance ledger before marking a transfer.
-RegisterCommand('mwresolve',function(id,args)
+RegisterCommand(Config.Commands.Resolve,function(id,args)
  local ref,status=args[1],args[2]
  if not ref or (status~='paid' and status~='failed') or M.active then
-  return print('Use mwresolve <transaction_reference> paid|failed while idle')
+  return print('Use '..Config.Commands.Resolve..' <transaction_reference> paid|failed while idle')
  end
  local row=MySQL.single.await("SELECT * FROM rc_merryweather_payments WHERE transaction_reference=? AND payment_status='review'",{ref})
  if not row then return print('No payment awaiting review for that reference') end

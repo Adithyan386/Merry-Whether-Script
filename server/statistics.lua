@@ -27,7 +27,7 @@ function M.count(s,n,t)
  s.remaining=s.remaining-1
  s.total=s.total+1
  local h=n.hit
- if not h or t-h.t>1800 or h.p.status~='Alive' then return end
+ if not h or t-h.t>Config.KillCreditMs or h.p.status~='Alive' then return end
  local p=h.p
  p.kills=p.kills+1
  p[h.kind]=p[h.kind]+1

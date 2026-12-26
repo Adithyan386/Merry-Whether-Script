@@ -1,10 +1,10 @@
 fx_version 'cerulean'
 game 'gta5'
 lua54 'yes'
-author 'LX Merryweather V2'
-name 'LX Merryweather V2'
-description 'LX Merryweather V2 - Merryweather Heist'
-version '2.2.1'
+author 'LX scripts Merry whether V2'
+name 'LX scripts Merry whether V2'
+description 'LX scripts Merry whether V2 - Solo and squad heist'
+version '2.3.0'
 dependencies { '/onesync', 'ox_lib', 'oxmysql' }
 shared_scripts { '@ox_lib/init.lua', 'config.lua', 'locales/en.lua' }
 client_scripts {

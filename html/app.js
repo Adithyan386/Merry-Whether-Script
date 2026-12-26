@@ -2,13 +2,13 @@
 const $=s=>document.querySelector(s), panel=$('main'),hud=$('#hud'),clock=$('#timer'),feed=$('#feed')
 const post=(k,d={})=>fetch('https://'+GetParentResourceName()+'/'+k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(r=>r.json())
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-const money=n=>'$'+n.toLocaleString('en-US'), pad=n=>String(n).padStart(2,'0')
+const money=n=>esc(C.ui.Currency)+n.toLocaleString('en-US'), pad=n=>String(n).padStart(2,'0')
 const time=n=>(n>=3600?pad(Math.floor(n/3600))+':':'')+pad(Math.floor(n/60)%60)+':'+pad(n%60)
 const btn=(a,text,cls='',arg='',disabled=false)=>'<button class="'+cls+'" data-a="'+a+'" data-id="'+arg+'" '+(disabled?'disabled':'')+'>'+text+'</button>'
 const badge=p=>esc(p.name)+(p.lead?' <b>★ LEADER</b>':'')
 let hudInterval
 let C,view,closeTimer,interval,prev,world,anchor,delay,expiry
-const sound=n=>{const a=new Audio('assets/sounds/'+n+'.wav');a.volume=.46;a.play().catch(()=>{})}
+const sound=n=>{const a=new Audio('assets/sounds/'+n+'.wav');a.volume=Math.max(0,Math.min(1,C.ui.SoundVolume));a.play().catch(()=>{})}
 function pos(el,s){
  const [y,x]=s.split('-')
  el.style.top=y==='top'?'3vh':'auto'
@@ -33,7 +33,7 @@ panel.onclick=e=>{const b=e.target.closest('button');if(b)action(b.dataset.a,b.d
 document.onkeydown=e=>{if(e.key==='Escape'&&view)action(view==='invite'?'decline':view==='lobby'?'leave':'close')}
 function open(k,body,accent='var(--gold)'){
  close();view=k;panel.className=k;panel.style.setProperty('--accent',accent)
- panel.innerHTML='<header>◈ &nbsp; LX Merryweather V2 &nbsp; / &nbsp; Operations '+btn(k==='invite'?'decline':k==='lobby'?'leave':'close','×')+'</header>'+body
+ panel.innerHTML='<header>◈ &nbsp; '+esc(C.ui.Title)+' &nbsp; / &nbsp; '+esc(C.ui.Section)+' '+btn(k==='invite'?'decline':k==='lobby'?'leave':'close','×')+'</header>'+body
  panel.hidden=false
 }
 function countdown(n){
@@ -50,7 +50,7 @@ function squadShare(n){
 }
 function menu(d){
  const disabled=d.busy||d.personal||d.global
- const card=(n,pool,label,a)=>'<div class="card"><small>'+label+' &nbsp; / &nbsp; '+(n===1?'01':n+'–'+C.team.MaxPlayers)+' OPERATORS · '+time(n===1?C.timer.SoloDuration:C.timer.TeamDuration)+'</small><h2>'+level(n)+(n>1?' → '+level(C.team.MaxPlayers):'')+'</h2><b>'+money(pool)+'</b><span>'+(n===1?'Solo payout':C.reward.TeamRewardPerPlayer?'Per player':squadShare(n)+' each for '+n+' players')+'</span>'+btn(a,n===1?'Start Solo':'Create Team',n===1?'primary':'','',disabled)+'</div>'
+ const card=(n,pool,label,a)=>'<div class="card"><small>'+label+' &nbsp; / &nbsp; '+(n===1?'01':n+'–'+C.team.MaxPlayers)+' OPERATORS · '+time(n===1?C.timer.SoloDuration:C.timer.TeamDuration)+'</small><h2>'+level(n)+(n>1?' → '+level(C.team.MaxPlayers):'')+'</h2><b>'+money(pool)+'</b><span>'+(n===1?'Solo payout':C.reward.TeamRewardPerPlayer?'Per player':squadShare(n)+' each for '+n+' players')+'</span>'+btn(a,n===1?esc(C.ui.StartSolo):esc(C.ui.CreateTeam),n===1?'primary':'','',disabled)+'</div>'
  open('menu','<h1>'+esc(C.ui.Title)+'</h1><p>'+esc(C.ui.Description)+'</p><div class="flex"><label>'+C.waves.TotalWaves+' waves</label><label>'+C.waves.NPCPerWave+' guards / wave</label><label>'+esc(C.reward.MoneyType)+'</label></div><div class="grid">'+card(1,C.reward.SoloReward,'Solo','solo')+card(C.team.MinPlayers,C.reward.TeamReward,'Team','create')+'</div>'+(disabled?'<div class="danger">'+esc(C.busy)+'</div>':'')+cooldown(d))
 }
 const level=n=>esc((Array.isArray(C.diff)?C.diff[n-1]:C.diff[n]).Label)
@@ -61,12 +61,12 @@ function invite(d){
 }
 function lobby(d){
  const me=d.rows.find(p=>p.id===d.me),n=d.rows.length
- open('lobby','<h1>Team lobby &nbsp; '+n+'/'+C.team.MaxPlayers+'</h1><p>'+level(Math.max(2,n))+' · Est. '+squadShare(Math.max(2,n))+' each · '+time(C.timer.TeamDuration)+' · <b id="expires"></b></p>'+d.rows.map(p=>'<div class="row"><span>'+badge(p)+' <small>#'+p.id+(p.lead?'':' MEMBER')+' · ONLINE</small></span>'+(p.ready?'<strong>READY</strong>':'Waiting')+(me.lead&&!p.lead?btn('kick','Remove','danger',p.id):'')+'</div>').join('')+'<nav>'+btn('leave',me.lead?'Disband':'Leave team','danger')+btn('ready',me.ready?'Unready':'Ready')+(me.lead?btn('invite','Invite closest player','','',n>=C.team.MaxPlayers)+btn('start','Start robbery','primary','',n<C.team.MinPlayers||(C.team.RequireReady&&!d.rows.every(p=>p.ready))):'')+'</nav>')
+ open('lobby','<h1>Team lobby &nbsp; '+n+'/'+C.team.MaxPlayers+'</h1><p>'+level(Math.max(C.team.MinPlayers,n))+' · Est. '+squadShare(Math.max(C.team.MinPlayers,n))+' each · '+time(C.timer.TeamDuration)+' · <b id="expires"></b></p>'+d.rows.map(p=>'<div class="row"><span>'+badge(p)+' <small>#'+p.id+(p.lead?'':' MEMBER')+' · ONLINE</small></span>'+(p.ready?'<strong>READY</strong>':'Waiting')+(me.lead&&!p.lead?btn('kick','Remove','danger',p.id):'')+'</div>').join('')+'<nav>'+btn('leave',me.lead?'Disband':'Leave team','danger')+btn('ready',me.ready?'Unready':'Ready')+(me.lead?btn('invite',esc(C.ui.Invite),'','',n>=C.team.MaxPlayers)+btn('start',esc(C.ui.StartRobbery),'primary','',n<C.team.MinPlayers||(C.team.RequireReady&&!d.rows.every(p=>p.ready))):'')+'</nav>')
  countdown(d.seconds)
 }
 function result(d){
  reset()
- open('result','<h1>'+(d.win?'MISSION SUCCESSFUL':'MISSION FAILED')+'</h1><p>'+esc(C.ui.Title)+' · '+esc(d.diff)+' · '+esc(d.reason)+(d.review?' Payment review required':'')+'</p><table><tr>'+['Operator','Kills','Head','Body','Other','Best','Deaths','Waves','Status','Reward'].map(t=>'<th>'+t+'</th>').join('')+'</tr>'+d.rows.map(p=>'<tr>'+[badge(p)+(d.mvp===p.id?' <b>MVP</b>':''),p.kills,p.head,p.body,p.other,p.best,p.deaths,p.waves,p.status,money(p.reward)+'<br><small>'+p.payment+'</small>'].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table><div class="band">Eliminated '+d.total+' · '+d.remaining+' left &nbsp; Waves '+d.waves+'/'+C.waves.TotalWaves+' &nbsp; '+time(d.elapsed)+' elapsed · '+time(d.left)+' left <b>'+money(d.paid)+' paid</b></div>'+cooldown(d)+'<nav><small>Operations report · '+esc(C.reward.MoneyType)+'</small>'+btn('close','Close','primary')+'</nav>',d.win?'var(--green)':'var(--red)')
+ open('result','<h1>'+(d.win?esc(C.ui.Success):esc(C.ui.Failed))+'</h1><p>'+esc(C.ui.Title)+' · '+esc(d.diff)+' · '+esc(d.reason)+(d.review?' Payment review required':'')+'</p><table><tr>'+['Operator','Kills','Head','Body','Other','Best','Deaths','Waves','Status','Reward'].map(t=>'<th>'+t+'</th>').join('')+'</tr>'+d.rows.map(p=>'<tr>'+[badge(p)+(d.mvp===p.id?' <b>MVP</b>':''),p.kills,p.head,p.body,p.other,p.best,p.deaths,p.waves,p.status,money(p.reward)+'<br><small>'+p.payment+'</small>'].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table><div class="band">Eliminated '+d.total+' · '+d.remaining+' left &nbsp; Waves '+d.waves+'/'+C.waves.TotalWaves+' &nbsp; '+time(d.elapsed)+' elapsed · '+time(d.left)+' left <b>'+money(d.paid)+' paid</b></div>'+cooldown(d)+'<nav><small>Operations report · '+esc(C.reward.MoneyType)+'</small>'+btn('close','Close','primary')+'</nav>',d.win?'var(--green)':'var(--red)')
  closeTimer=setTimeout(()=>action('close'),C.ui.ScoreSeconds*1000)
 }
 function update(d){
@@ -79,7 +79,7 @@ function update(d){
  anchor=same && world.running && d.running?Math.min(anchor,until):until
  delay=d.delay!=null?(same && delay?Math.min(delay,now+d.delay):now+d.delay):0
  world=d
- if(hudInterval==null)hudInterval=setInterval(tick,150)
+ if(hudInterval==null)hudInterval=setInterval(tick,Math.max(50,C.ui.TickMs))
  const me=d.rows.find(p=>p.id===d.me),crew=$('#crew'),k=C.kill,t=C.timer
  hud.hidden=false;clock.hidden=!t.Enabled&&d.wave>0
  crew.hidden=d.rows.length===1
@@ -96,7 +96,7 @@ function tick(){
  const t=C.timer,left=Math.max(0,(world.running===false?world.ms:anchor-now)/1000),n=Math.ceil(left)
  const final=world.wave&&n<=t.CriticalTime,warn=world.wave&&n<=t.WarningTime
  clock.className=final?'urgent':''
- clock.style.setProperty('--tone',final?(n<=10?'#ff3030':'#ef4444'):warn?'#f97316':C.ui.Gold)
+ clock.style.setProperty('--tone',final?(n<=C.timer.FinalSeconds?C.ui.FinalColor:C.ui.CriticalColor):warn?C.ui.WarningColor:C.ui.Gold)
  const digits=$('article h2'),display=time(n)
  if(digits.textContent!==display)digits.textContent=display
  if($('progress'))$('progress').value=left
@@ -108,7 +108,7 @@ function tick(){
   $('#next').textContent=phase==='deploy'?'PAUSED · DEPLOYING GUARDS':phase==='confirm'?'CONFIRMING FINAL WAVE':'CHECKING ENTRY ROUTES'
  }
  if(world.wave&&world.running!==false&&prev!==n&&t.PlayWarningSound&&n>0){
-  if(n<=10)sound('tick')
+  if(n<=C.timer.FinalSeconds)sound('tick')
   else if(n===t.WarningTime||n===t.CriticalTime)sound('warn')
  }
  prev=n
@@ -118,7 +118,7 @@ function kill(d){
  if(!world||!k.Enabled||(head&&!k.HeadshotEnabled)||(d.kind==='body'&&!k.BodyshotEnabled))return
  const el=document.createElement('div')
  el.className='hit '+d.kind
- el.style.setProperty('--tone',head?'#ff3939':C.ui.Gold)
+ el.style.setProperty('--tone',head?C.ui.HeadshotColor:C.ui.Gold)
  el.style.setProperty('--life',k.Duration+'ms')
  el.innerHTML='<i></i> '+(head?'HEADSHOT':d.kind==='body'?'BODY SHOT':'ELIMINATION')+'<small>ENEMY ELIMINATED &nbsp; +1 KILL</small>'
  feed.append(el);if(feed.children.length>4)feed.firstChild.remove()
@@ -126,7 +126,7 @@ function kill(d){
  setTimeout(()=>el.remove(),k.Duration)
 }
 const ready=post('init').then(c=>{
- C=c;document.documentElement.style.setProperty('--gold',C.ui.Gold)
+ C=c;document.title=C.ui.Title;document.documentElement.style.setProperty('--gold',C.ui.Gold)
  window.onresize=()=>document.documentElement.style.fontSize=Math.min(innerHeight/61,innerWidth/90)*C.ui.Scale+'px'
  window.onresize();pos(clock,C.timer.Position);pos(feed,C.kill.Position)
 })

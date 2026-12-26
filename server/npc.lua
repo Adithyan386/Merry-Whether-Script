@@ -145,11 +145,11 @@ RegisterNetEvent(M.prefix..'blocked',function(sid,net,wave)
  if not player or player.status~='Alive' or not n or n.dead or n.zero or n.pending or s.slots[n.slot]~=n then return end
  if not M.exists(n) or NetworkGetEntityOwner(n.ent)~=id or GetEntityHealth(n.ent)<=0 then return end
  local now=GetGameTimer()
- if now-(n.lastMove or n.born)<C.BlockedMs or (n.hit and now-n.hit.t<5000) then return end
+ if now-(n.lastMove or n.born)<C.BlockedMs or (n.hit and now-n.hit.t<C.RecentHitMs) then return end
  if now-(n.checkedAt or n.born)<3000 then return end
  n.checkedAt=now
  local current=GetEntityCoords(n.ent)
- if #(current-n.pos)>1.2 then return end
+ if #(current-n.pos)>C.MoveThreshold then return end
  for _,p in ipairs(s.list) do
   if p.status=='Alive' and #(M.pos(p.id)-current)<C.SafeDistance then return end
  end
@@ -233,7 +233,7 @@ end
 function M.queueGuard(s,i,t,reason,tries)
  if not s.live then return end
  tries=tries or 1
- local backoff=math.min(8000,C.RepairDelayMs*tries)
+ local backoff=math.min(C.MaxRepairDelayMs,C.RepairDelayMs*tries)
  s.slots[i]={waiting=true,retryAt=t+backoff,tries=tries}
  if not s.lastRepairLog or t-s.lastRepairLog>=5000 then
   print(('[MW:RECOVERY] wave=%d slot=%d retry=%d %s'):format(s.wave,i,tries,reason))
@@ -281,7 +281,7 @@ function M.scan(s,t)
      n.zero=nil
      n.hp=hp
      local pos=GetEntityCoords(n.ent)
-     if #(pos-n.pos)>1.2 then n.pos=pos n.lastMove=t end
+     if #(pos-n.pos)>C.MoveThreshold then n.pos=pos n.lastMove=t end
      local outside=#(pos-Config.HeistLocation)>Config.HeistRadius+15 or pos.z<Config.NPCSpawnLocation.z-5
      if outside then
       n.outside=n.outside or t

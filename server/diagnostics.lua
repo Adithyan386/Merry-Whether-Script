@@ -19,14 +19,14 @@ function M.issue(id,code,detail)
  if not M.throttle(id,'issue',2500) then
   print(('[MW:%s] player=%s %s %s'):format(code,id,msg,detail or ''))
  end
- M.note(id,'Merryweather • '..code,msg)
+ M.note(id,Config.Name..' • '..code,msg)
 end
 function M.medRequired()
  return Config.DeathSystem.Enabled and Config.DeathSystem.AutoRevive
 end
 function M.doctor()
  print(('[MW] Cooldown storage=%s | global=%ds'):format(M.temporaryCooldowns() and 'test-memory' or 'database',M.left('*')))
- print(('[MW] v2.2.1 | online=%s | phase=%s | core=%s | medical=%s | autoRevive=%s | active=%s'):format(
+ print(('[MW] v2.3.0 | online=%s | phase=%s | core=%s | medical=%s | autoRevive=%s | active=%s'):format(
   tostring(M.online==true),M.block or 'ready',M.core() or 'missing',M.med() or 'missing',tostring(M.medRequired()),M.active and M.active.id or 'none'))
  for _,name in ipairs({'oxmysql','ox_lib','qbx_core','qb-core','wasabi_ambulance_v2','wasabi_ambulance','ox_target','qb-target','ox_inventory'}) do
   print('[MW] '..name..' = '..GetResourceState(name))
@@ -37,7 +37,7 @@ function M.fault(where,e)
  M.lastFault=where..' | '..tostring(e)
  print('[MW] '..M.lastFault)
 end
-RegisterCommand('mwdoctor',function(id)
+RegisterCommand(Config.Commands.Doctor,function(id)
  if id~=0 then return end
  M.doctor()
  if not M.dbReady then return print('[MW] Waiting for MySQL.ready') end
@@ -45,7 +45,7 @@ RegisterCommand('mwdoctor',function(id)
  if not ok then M.fault('schema',err) else print('[MW] All four table layouts readable') end
 end,true)
 
-RegisterCommand('mwresettest',function(id)
+RegisterCommand(Config.Commands.ResetTest,function(id)
  if id~=0 then return end
  if not M.temporaryCooldowns() then return print('[MW] Reset is only available with temporary localhost cooldowns.') end
  if not M.online or M.active or next(M.recovering) then

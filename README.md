@@ -1,6 +1,10 @@
-# LX Merryweather V2 • Public 2.2.1
+# LX scripts Merry whether V2 • Public 2.3.0
 
 Live defaults enable persistent cooldowns and Wasabi Ambulance recovery. Test revival, restart resets, debug logging and unchecked spawn reserves are disabled. Keep the supplied configuration files when upgrading from localhost. Copy only the gameplay settings you want to keep. Existing rc_merryweather_* tables are reused.
+
+## Upgrading from 2.2.1
+
+Stop the previous resource while idle. Replace the old startup entry with `ensure lx_scripts_merry_whether_v2`. Keep only one copy running. Use the new config.lua and copy your preferred values across. The database tables and private webhook convar are unchanged.
 
 ## Optional Discord logging
 
@@ -12,21 +16,21 @@ set lx_merryweather_webhook "YOUR_PRIVATE_WEBHOOK_URL"
 
 Use a restricted channel because logs include player identifiers. Do not redistribute your server.cfg.
 
-Original FiveM resource for one OneSync server per database. Start on foot at **566.0871, -3121.4592, 18.7686**. Target “Start Merryweather Heist”. The team leader and each member must select Ready. Keep members within 5 metres of the leader and the leader within 2 metres of the interaction. Solo starts directly. No police, dispatch, items or job checks.
+Original FiveM resource for one OneSync server per database. Start on foot at **566.0871, -3121.4592, 18.7686**. Target “Start LX scripts Merry whether V2”. The team leader and each member must select Ready. Keep members within 5 metres of the leader and the leader within 2 metres of the interaction. Solo starts directly. No police are required by default.
 
 ## Installation
 
 Clone directly into the expected FiveM resource folder from your resources directory.
 
 ```bash
-git clone https://github.com/Adithyan386/Merry-Whether-Script.git lx_merryweather_v2
+git clone https://github.com/Adithyan386/Merry-Whether-Script.git lx_scripts_merry_whether_v2
 ```
 
-If you download the GitHub ZIP, rename the extracted folder to `lx_merryweather_v2`. The file `fxmanifest.lua` should sit directly inside that folder.
+If you download the GitHub ZIP, rename the extracted folder to `lx_scripts_merry_whether_v2`. The file `fxmanifest.lua` should sit directly inside that folder.
 
 
 1. Back up the database and import `sql/install.sql` into the database used by oxmysql. Use InnoDB and synchronize the host and MySQL clocks. The installer creates tables and does not migrate existing custom schemas.
-2. Extract the entire `lx_merryweather_v2` folder under resources. Keep the folder name and ensure fxmanifest.lua sits directly inside it. Enable OneSync. Reserve routing bucket **935712** exclusively for this resource or select another unused positive number in config.lua. Players enter from bucket 0 and return to 0. Do not use an existing housing, event or character selection bucket.
+2. Extract the entire `lx_scripts_merry_whether_v2` folder under resources. Keep the folder name and ensure fxmanifest.lua sits directly inside it. Enable OneSync. Reserve routing bucket **935712** exclusively for this resource or select another unused positive number in config.lua. Players enter from bucket 0 and return to 0. Do not use an existing housing, event or character selection bucket.
 3. Start your existing framework stack first. A typical QBox order after the base server dependencies is shown below. Keep any extra dependencies your existing resources need. For QBCore replace qbx_core with qb-core. For qb-target set Config.Target to 'qb' and ensure PolyZone and qb-target in place of ox_target. Use your actual installed Wasabi name.
 4. Configure optional logs as described above. Restrict administrator commands with ACE. Restart after configuration changes and complete the staging checklist before opening to players.
 
@@ -38,7 +42,7 @@ ensure qbx_core
 ensure ox_target
 ensure ox_inventory
 ensure wasabi_ambulance_v2
-ensure lx_merryweather_v2
+ensure lx_scripts_merry_whether_v2
 add_ace group.admin command.mwcancel allow
 add_ace group.admin command.mwresolve allow
 ```
@@ -52,12 +56,14 @@ add_ace group.admin command.mwresolve allow
 
 ## Configuration
 
-Edit the top-level defaults in config.lua before the nested tables that read them. Keep aliases linked. Restart when idle. Use locales/en.lua for gameplay notices and html/app.js for menu labels.
+Edit the top-level defaults in config.lua before the nested tables that read them. Keep aliases linked. Restart when idle. Config.Name supplies the UI, target, blip and Discord title. Config.UI contains the menu buttons, colors, sound volume and HUD settings. Config.Messages contains notifications. Config.Commands controls command names. Update matching ACE entries if you rename admin commands. Config.Logs controls individual events. Keep the webhook value in server.cfg.
+
+RequiredPolice defaults to zero. When enabled it counts players outside the crew with jobs in PoliceJobs. PoliceOnDutyOnly requires an on-duty job. Team sizes are supported up to four. Leader survival, the combat deadline and cleanup are enforced game rules. Technical validation and database schema remain in the implementation.
 
 | Area | Settings |
 | --- | --- |
 | Bridges | Framework accepts auto, qbx_core or qb-core. Auto prefers QBox. Target prefers ox or qb with fallback. Ambulance defaults to auto with automatic preference for wasabi_ambulance_v2. Set the exact v2 resource name to require it. |
-| Location | HeistLocation, NPCSpawnLocation, Entries and RespawnLocation are independent. Use ground-level vector3 anchors in Spawns. Blip is optional. Spawn controls candidate radius, separation, vertical tolerance, missing-entity grace time and retry spacing. |
+| Location | HeistLocation, NPCSpawnLocation, Entries and RespawnLocation are independent. Use walkable vector3 centers in Entries. Blip is optional. Spawn controls candidate radius, separation, vertical tolerance, missing-entity grace time and retry spacing. |
 | Combat | NPCModels, NPCWeapons, Difficulty and Scale control the loadout, first wave stats and capped increments. StreakSeconds sets the streak gap. Change WaveCount, NPCPerWave and TimeBetweenWaves together with the spawn area if rebalancing. |
 | Medical | DeathSystem controls automatic revival, delay in milliseconds, destination, health and armour. Server uses RevivePlayer and replicated death evidence. No force-resurrection fallback bypasses medical state. |
 | Rewards | MoneyType accepts cash, bank or black_money. BlackItem must exist in ox_inventory with capacity for the full share. Other accounts use framework AddMoney. RewardEliminatedPlayers controls the eliminated share. |

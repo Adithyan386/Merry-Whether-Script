@@ -15,7 +15,7 @@ AddEventHandler=RegisterNetEvent
 local commands={}
 function RegisterCommand(k,fn)commands[k]=fn end
 function CreateThread()end
-function GetCurrentResourceName()return 'lx_merryweather_v2' end
+function GetCurrentResourceName()return 'lx_scripts_merry_whether_v2' end
 function TriggerClientEvent(k,id,d)
  assert(id>0 and id<=5)
  sent[id]=sent[id] or {}
@@ -681,3 +681,18 @@ for _,win in ipairs({true,false}) do
 end
 os.time=clock
 print('PASS simultaneous global, leader and member expiry on success and failure')
+init()
+Config.LocalTest=false
+Config.RequiredPolice=1
+local roster=GetResourceState
+GetResourceState=function() return 'started' end
+players[1].PlayerData.job={name='police',onduty=true}
+players[2].PlayerData.job={name='police',onduty=false}
+M.action(1,'solo')
+assert(not M.active)
+players[2].PlayerData.job.onduty=true
+M.action(1,'solo')
+assert(M.active and M.active.live)
+M.finish(M.active,Text.abandon)
+GetResourceState=roster
+print('PASS optional police check excludes crew and off-duty officers')

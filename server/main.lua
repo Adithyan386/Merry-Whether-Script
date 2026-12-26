@@ -28,14 +28,14 @@ local function initialize()
  if not ok then
   M.online=false
   M.fault(M.block or 'boot',err)
-  print('[MW] After correcting the issue, run mwretry from the server console.')
+  print('[MW] After correcting the issue, run '..Config.Commands.Retry..' from the server console.')
  end
 end
 MySQL.ready(function()
  M.dbReady=true
  initialize()
 end)
-RegisterCommand('mwretry',function(id)
+RegisterCommand(Config.Commands.Retry,function(id)
  if id~=0 then return end
  if not M.dbReady then return print('[MW] Waiting for oxmysql. Check mysql_connection_string and oxmysql startup.') end
  initialize()
@@ -74,13 +74,13 @@ AddEventHandler('playerDropped',function()
   elseif s.live then M.tell(s,Text.left,p.name) end
  end
 end)
-RegisterCommand('mwcancel',function(id)
+RegisterCommand(Config.Commands.Cancel,function(id)
  local s=M.active
  if s and s.live then M.log('AdminLogs',s.id..' cancelled by '..id) M.finish(s,'Administrator cancellation') end
 end,true)
 CreateThread(function()
  while true do
-  Wait(M.active and 100 or 500)
+  Wait(M.active and Config.Performance.ActiveMs or Config.Performance.IdleMs)
   local s=M.active
   if s and s.live then
    local ok,err=pcall(M.tick,s)

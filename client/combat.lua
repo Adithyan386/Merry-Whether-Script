@@ -43,9 +43,9 @@ local function ground(sid,refresh)
   if not z then return end
   -- Reject ledges where the center is supported but the footprint is not.
   local function supported(x,y,z)
-   for _,d in ipairs({{0.42,0},{-0.42,0},{0,0.42},{0,-0.42}}) do
+   for _,d in ipairs({{C.ProbeRadius,0},{-C.ProbeRadius,0},{0,C.ProbeRadius},{0,-C.ProbeRadius}}) do
     local h=floor(x+d[1],y+d[2],a)
-    if not h or math.abs(h-z)>0.4 then return false end
+    if not h or math.abs(h-z)>C.LedgeTolerance then return false end
    end
    return true
   end
@@ -144,7 +144,7 @@ R.on('begin',function(d)
  CreateThread(function()
   while R.sid==d.sid do
    if R.dead() then R.ui('reset') R.emit('down',d.sid) end
-   Wait(250)
+   Wait(Config.Performance.DeathCheckMs)
   end
  end)
 end)

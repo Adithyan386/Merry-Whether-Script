@@ -12,6 +12,17 @@ function M.start(g)
   if not v or v.cid~=p.cid or seen[v.key] or not M.near(leader,p.id) or (Config.Team.RequireReady and not p.ready) then return M.note(leader,Text.ready) end
   seen[v.key]=true
  end
+ -- Check the roster once, before any session or cooldown is created.
+ if Config.RequiredPolice>0 then
+  local count=0
+  for _,raw in ipairs(GetPlayers()) do
+   local officer=M.player(tonumber(raw))
+   local job=officer and officer.PlayerData and officer.PlayerData.job
+   if job and Config.PoliceJobs[job.name] and (not Config.PoliceOnDutyOnly or job.onduty==true)
+    and not g.by[tonumber(raw)] then count=count+1 end
+  end
+  if count<Config.RequiredPolice then return M.note(leader,Text.police:format(Config.RequiredPolice)) end
+ end
  local solo=#g.list==1
  local list,by={},{}
  for i,p in ipairs(g.list) do list[i]=p by[p.id]=p end

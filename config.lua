@@ -1,4 +1,40 @@
+-- LX scripts Merry whether V2
+-- Edit this file for gameplay, UI and server options. Units are seconds unless marked Ms.
+-- This file is shared with players. Keep secrets in server.cfg.
 Config = {}
+
+-- 1. Identity, interface and interaction
+Config.Name = 'LX scripts Merry whether V2'
+Config.UI = {
+    Title = Config.Name,
+    Description = 'Hold the docks. Defeat every wave and keep your leader alive.',
+    Section = 'Operations',
+    ScoreSeconds = 25,
+    Vitals = true,
+    Gold = '#FFC107',
+    WarningColor = '#f97316',
+    CriticalColor = '#ef4444',
+    FinalColor = '#ff3030',
+    HeadshotColor = '#ff3939',
+    Scale = 1,
+    SoundVolume = 0.46, -- 0 to 1
+    TickMs = 150,
+    Currency = '$',
+    StartSolo = 'Start Solo',
+    CreateTeam = 'Create Team',
+    StartRobbery = 'Start robbery',
+    Invite = 'Invite closest player',
+    Success = 'MISSION SUCCESSFUL',
+    Failed = 'MISSION FAILED'
+}
+Config.Label = 'Start ' .. Config.Name
+Config.Interaction = { OxIcon='fa-solid fa-shield-halved', QBIcon='fas fa-shield-alt' }
+Config.Commands = {
+    Leave='mwleave', Cancel='mwcancel', Resolve='mwresolve',
+    Doctor='mwdoctor', Retry='mwretry', ResetTest='mwresettest'
+}
+
+-- 2. Framework and testing
 
 Config.Framework = 'auto'
 Config.Target = 'ox'
@@ -7,6 +43,7 @@ Config.Ambulance = 'auto'
 Config.ResetTestCooldownsOnRestart = false -- Only applies while LocalTest is true
 Config.LocalTest = false -- Public server defaults use the configured medical provider.
 
+-- 3. Locations, access, mission length and payouts
 Config.HeistLocation = vector3(
     566.0871, -3121.4592, 18.7686
 )
@@ -21,7 +58,9 @@ Config.RespawnLocation = vector4(
 
 Config.InteractionDistance = 2.0
 Config.HeistRadius = 150.0
-Config.RequiredPolice = 0
+Config.RequiredPolice = 0 -- 0 disables the check
+Config.PoliceJobs = { police=true }
+Config.PoliceOnDutyOnly = true
 
 Config.SoloDuration = 600 -- seconds
 Config.TeamDuration = 900 -- seconds
@@ -45,6 +84,7 @@ Config.MoneyType = 'black_money'
 
 Config.Debug = false
 
+-- 4. Squad, HUD, waves and guard stats by player count
 Config.Team = {
     MinPlayers = Config.MinTeamPlayers,
     MaxPlayers = Config.MaxTeamPlayers,
@@ -52,7 +92,6 @@ Config.Team = {
     InviteTimeout = Config.InviteTimeout,
     LobbyTimeout = 180,
     RequireReady = true,
-    AllowLateJoining = false
 }
 
 Config.Timer = {
@@ -60,27 +99,22 @@ Config.Timer = {
     SoloDuration = Config.SoloDuration,
     TeamDuration = Config.TeamDuration,
     Position = 'top-center',
-    ParticipantsOnly = true,
     ShowWave = true,
     ShowRemainingNPC = true,
     ShowTeamAlive = true,
     ShowProgressBar = true,
     WarningTime = 300,
     CriticalTime = 60,
+    FinalSeconds = 10,
     PlayWarningSound = true,
-    HideOnDeath = true,
-    HideOnComplete = true,
-    HideOnFailure = true
 }
 
 Config.Waves = {
     TotalWaves = Config.WaveCount,
     NPCPerWave = Config.NPCPerWave,
     ReinforcementDelay = Config.TimeBetweenWaves,
-    RequireAllNPCDead = true,
     DynamicDifficulty = true,
     RemoveDeadNPCs = true,
-    DeadNPCRemovalDelay = 15
 }
 
 Config.Difficulty = {
@@ -143,6 +177,7 @@ Config.KillEffects = {
     Position = 'bottom-center'
 }
 
+-- 5. Revival, failure, payments and cooldowns
 Config.DeathSystem = {
     Enabled = true,
     AutoRevive = true,
@@ -152,28 +187,19 @@ Config.DeathSystem = {
 
     Health = 200,
     Armour = 0,
-    AllowRejoin = false,
-    LeaderDeathFailsHeist = true
 }
 
 Config.Failure = {
-    LeaderDeath = true,
-    LeaderDisconnect = true,
-    TimerExpired = true,
     LeaveArea = true,
     LeaveAreaGracePeriod = 30,
-    AllPlayersDead = true
 }
 
 Config.Rewards = {
     MoneyType = Config.MoneyType,
     SoloReward = Config.SoloReward,
     TeamReward = Config.TeamReward,
-    SplitEqually = true,
     TeamRewardPerPlayer = Config.TeamRewardPerPlayer,
     RewardEliminatedPlayers = true,
-    RewardDisconnectedPlayers = false,
-    RewardOnFailure = false
 }
 
 Config.Cooldowns = {
@@ -182,7 +208,6 @@ Config.Cooldowns = {
         Duration = Config.GlobalCooldown,
         ApplyOnSuccess = true,
         ApplyOnFailure = true,
-        SaveToDatabase = true
     },
 
     Personal = {
@@ -192,28 +217,12 @@ Config.Cooldowns = {
         ApplyOnFailure = true,
         ApplyToLeader = true,
         ApplyToMembers = true,
-        BlockInvitations = true,
-        BlockJoining = true,
-        BlockSolo = true,
-        BlockTeamCreation = true
     }
 }
 
-Config.Cleanup = {
-    Enabled = true,
-    RemoveDeadNPCs = true,
-    DeadNPCDelay = 15,
-    RemoveAliveNPCsOnEnd = true,
-    RemoveAllCorpsesOnEnd = true,
-    RemoveDroppedWeapons = true,
-    RemoveBlips = true,
-    RemoveProps = true,
-    CleanupOnSuccess = true,
-    CleanupOnFailure = true,
-    CleanupOnResourceStop = true,
-    VerifyDeletion = true
-}
+Config.Cleanup = { DeadNPCDelay=15 } -- seconds before removing fallen guards
 
+-- 6. Instance, map and spawn safety
 Config.Bucket = 935712 -- reserve exclusively
 Config.AccountWide = false
 Config.CooldownOnInterrupt = true
@@ -235,10 +244,10 @@ Config.Entries = {
 Config.Spawn = {Radius=12, Spacing=2.25, SafeDistance=6, MaxZ=1.8, Retries=5}
 -- Indices of the two upper approaches. Only use checked exits as waypoints.
 Config.Approaches = {7,9}
+-- Additional points per wave and upper bounds
 Config.Scale = {Health=0, MaxHealth=100, Armour=0, MaxArmour=200, Accuracy=0, MaxAccuracy=100}
 Config.StreakSeconds = 8
-Config.UI = {Title='Merryweather Heist', Description='Hold the docks. Defeat every wave and keep your leader alive.', ScoreSeconds=25, Vitals=true, Gold='#FFC107', Scale=1}
-Config.Label = 'Start Merryweather Heist'
+Config.KillCreditMs = 1800
 Config.Spawn.Clearance=0.55
 Config.Spawn.ExitLength=3.5
 Config.Spawn.ProbeGraceMs=6000 -- additional scan time if needed
@@ -259,9 +268,57 @@ Config.Assault = {
     AccuracyBonus = 0,
     RetaskMs = 5500,
     StalledMs = 3500,
-    UpdateMs = 350
+    UpdateMs = 350,
+    ScanMs = 2500,
+    TargetWeight = 0.65,
+    WaypointRadius = 2.5,
+    FiringPattern = 'FIRING_PATTERN_BURST_FIRE',
+    VisionMultiplier = 1.5,
+    CombatRange = 1,
+    CombatMovement = 3,
+    InfiniteAmmo = true,
+    Ammo = 999
 }
 Config.Spawn.RepairDelayMs = 1500
 Config.Spawn.MissingGraceMs = 1500
 
 Config.Spawn.FirstGuardTimeoutMs = 30000 -- initial deployment only
+
+Config.Spawn.MoveThreshold = 1.2
+Config.Spawn.ReportMs = 3500
+Config.Spawn.RecentHitMs = 5000
+Config.Spawn.MaxRepairDelayMs = 8000
+Config.Spawn.RecheckBeforeWaveMs = 12000
+Config.Spawn.ProbeRadius = 0.42
+Config.Spawn.LedgeTolerance = 0.4
+
+-- 7. Performance and integrations
+Config.Performance = { ActiveMs=100, IdleMs=500, HudSyncMs=1000, DeathCheckMs=250 }
+Config.CreateMissingTables = true
+Config.Logs = {
+    Enabled = true, -- also requires a private server.cfg setting
+    Convar = 'lx_merryweather_webhook',
+    QueueLimit = 200, RetryLimit = 5, DelayMs = 600,
+    Events = {
+        RobberyStarted=true, RobberyCompleted=true, RobberyFailed=true,
+        PlayerEliminated=true, RewardLogs=true, SuspiciousActivity=true, AdminLogs=true
+    }
+}
+
+-- 8. Notifications. Preserve the %s and %d formatting placeholders.
+Config.Messages={
+ police='Requires %d eligible police officers.',
+ checking='Checking entry routes', waiting='Waiting for clear ground near the docks.',
+ busy='Merryweather security is on high alert.', denied='Check your location, health, restraints, team and cooldown.',
+ offline='Heist unavailable. Check dependencies and database.', noone='No eligible player within range.',
+ expired='Invitation expired or unavailable.', ready='All members must be ready and near the leader.',
+ failed='ROBBERY FAILED', leader='Your team leader has been eliminated.', drop='Team leader disconnected.',
+ abandon='Leader abandoned the robbery.', time='The robbery timer expired.',
+ wave='WAVE %02d/%02d', incoming='%d Merryweather soldiers incoming!', final='FINAL WAVE',
+ finish='Eliminate the remaining security forces!', clear='WAVE CLEARED', wait='Reinforcements arriving in %d seconds!',
+ member='TEAM MEMBER ELIMINATED', out='%s has been eliminated. Continue the mission.',
+ warning='5 MINUTES REMAINING', hurry='Complete the robbery before time runs out!',
+ critical='FINAL MINUTE', last='Eliminate the remaining enemies!', returnNow='Return to the heist area',
+ spawn='Unable to deploy security forces safely.', medical='Medical recovery failed. Contact EMS.',
+ closed='Team lobby closed.', left='Member disconnected', unavailable='ROBBERY UNAVAILABLE'
+}

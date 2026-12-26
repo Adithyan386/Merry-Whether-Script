@@ -1,7 +1,7 @@
 """From resource root with Python Playwright and Chromium installed."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-config=dict(ui=dict(Title='Merryweather Heist',Description='Hold the docks. Defeat every wave and keep your leader alive.',Gold='#FFC107',Vitals=True,Scale=1,ScoreSeconds=25),
+config=dict(ui=dict(Title='LX scripts Merry whether V2',Section='Operations',Currency='$',TickMs=150,StartSolo='Start Solo',CreateTeam='Create Team',Invite='Invite closest player',StartRobbery='Start robbery',Success='MISSION SUCCESSFUL',Failed='MISSION FAILED',Description='Hold the docks. Defeat every wave and keep your leader alive.',Gold='#FFC107',Vitals=True,Scale=1,ScoreSeconds=25),
  timer=dict(Enabled=True,SoloDuration=600,TeamDuration=900,Position='top-center',WarningTime=300,CriticalTime=60,ShowWave=True,ShowRemainingNPC=True,ShowTeamAlive=True,ShowProgressBar=True),
  kill=dict(HeadshotEnabled=True,BodyshotEnabled=True,Enabled=True,Position='bottom-center',Duration=1800,ShowKillCounter=True,ShowKillStreak=True),
  diff=[dict(Label=k) for k in ['Medium - Hard','Hard','Very Hard','Extreme']],team=dict(MinPlayers=2,MaxPlayers=4,RequireReady=True),

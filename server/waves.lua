@@ -59,7 +59,7 @@ function M.advance(s,t)
    s.changed=true
    s.nextAt=t+W.ReinforcementDelay*1000
    M.send(s.list[1].id,'rescan',{sid=s.id,wave=s.wave,
-    waitMs=math.max(0,W.ReinforcementDelay*1000-12000)})
+    waitMs=math.max(0,W.ReinforcementDelay*1000-Config.Spawn.RecheckBeforeWaveMs)})
    M.tell(s,Text.clear,Text.wait:format(W.ReinforcementDelay))
   end
  end

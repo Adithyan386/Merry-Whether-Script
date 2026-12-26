@@ -42,7 +42,7 @@ function M.snapshot(s,now,force)
  elseif s.wave>0 then phase=alive>0 and 'combat' or 'deploy'
  elseif s.waitingGround then phase='ground' end
  if not force and now<s.sync and s.sent==s.total and s.shown==alive and s.phase==phase and not s.changed then return end
- s.sync=now+1000
+ s.sync=now+Config.Performance.HudSyncMs
  s.sent=s.total
  s.shown=alive
  s.phase=phase
@@ -89,7 +89,7 @@ function M.clock(s,t)
    if not (Config.LocalTest and Config.Spawn.LocalReserve) and #(s.points or {})<W.NPCPerWave and t<s.prep+Config.Spawn.ProbeGraceMs then
     if not s.waitingGround then
      s.waitingGround=true
-     M.tell(s,'Checking entry routes','Waiting for clear ground near the docks.')
+     M.tell(s,Text.checking,Text.waiting)
     end
    elseif M.preparePoints(s) then
     M.wave(s,t)
