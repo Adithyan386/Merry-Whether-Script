@@ -1,0 +1,53 @@
+# Live acceptance tests • pending on FXServer
+
+- [ ] 1. Solo mode starts successfully.
+- [ ] 2. Team mode starts successfully.
+- [ ] 3. Closest-player invitation works.
+- [ ] 4. Distant players cannot receive invitations.
+- [ ] 5. Expired invitations cannot be accepted.
+- [ ] 6. Maximum team size is four players.
+- [ ] 7. All players see the same NPCs.
+- [ ] 8. Exactly 20 NPCs spawn in every wave.
+- [ ] 9. Five waves contain 100 total NPCs.
+- [ ] 10. Solo difficulty is Medium to Hard.
+- [ ] 11. Four-player difficulty is Extreme.
+- [ ] 12. Team difficulty remains locked after member death.
+- [ ] 13. Combat clock starts at 10:00 solo and 15:00 squad.
+- [ ] 14. All participants see synchronized remaining time.
+- [ ] 15. Nearby unrelated players cannot see timer.
+- [ ] 16. Eliminated participants cannot see timer.
+- [ ] 17. Combat timer pauses for each 30-second break and resumes with the same balance.
+- [ ] 18. Timer expiry immediately fails robbery.
+- [ ] 19. Normal member death triggers automatic revival.
+- [ ] 20. Dead player teleports to configured coordinates.
+- [ ] 21. Eliminated player cannot rejoin.
+- [ ] 22. Leader death immediately fails robbery.
+- [ ] 23. Leader disconnect immediately fails robbery.
+- [ ] 24. Normal member disconnect allows continuation.
+- [ ] 25. Headshot displays correct kill animation.
+- [ ] 26. Body shot displays correct kill animation.
+- [ ] 27. Individual kill statistics remain accurate.
+- [ ] 28. Duplicate NPC deaths do not increase kill counts.
+- [ ] 29. Solo completion pays exactly 100,000 black_money.
+- [ ] 30. Two-player completion pays 200,000 black_money each.
+- [ ] 31. Three-player completion totals exactly 400,000 black_money.
+- [ ] 32. Four-player completion pays 100,000 black_money each.
+- [ ] 33. Failed robbery pays zero.
+- [ ] 34. Duplicate payments are prevented.
+- [ ] 35. Two-hour global cooldown activates.
+- [ ] 36. Personal cooldown applies to all participants.
+- [ ] 37. Previous participants cannot immediately rejoin.
+- [ ] 38. Cooldowns survive resource restart.
+- [ ] 39. Successful robbery removes every robbery NPC.
+- [ ] 40. Failed robbery removes every robbery NPC.
+- [ ] 41. Dead NPC corpses disappear correctly.
+- [ ] 42. Previous wave corpses are removed.
+- [ ] 43. Unrelated NPCs remain unaffected.
+- [ ] 44. All robbery HUDs disappear after completion.
+- [ ] 45. Final scoreboard shows accurate statistics.
+- [ ] 46. Eliminated players receive final results.
+- [ ] 47. Discord webhook records accurate participant names.
+- [ ] 48. Discord webhook records accurate individual rewards.
+- [ ] 49. Robbery starts with zero police officers online.
+- [ ] 50. Resource shutdown safely cleans up session data.
+

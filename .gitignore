@@ -1,0 +1,9 @@
+server.cfg
+*.cfg
+.env
+.env.*
+*.log
+*.zip
+*.bak
+.DS_Store
+__pycache__/

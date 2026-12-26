@@ -1,0 +1,42 @@
+@font-face{font-family:RC;src:url(assets/fonts/LiberationSans-Bold.ttf)}
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--gold:#ffc107;--green:#22c55e;--red:#ef4444;--line:#ffffff20;--ink:#0b0b0d}
+body{margin:0;background:transparent;color:white;font:1rem RC,Arial,sans-serif;font-variant-numeric:tabular-nums;user-select:none}
+main,article,aside,footer{position:absolute;background:linear-gradient(118deg,#202023f5,#0b0b0df5 65%);border:1px solid var(--line);border-radius:1rem;box-shadow:0 1rem 3rem #0005;animation:appear .25s ease-out}
+main{width:min(46rem,92vw);top:50%;left:50%;transform:translate(-50%,-50%);padding:2rem;max-height:94vh;overflow:auto;border-top:3px solid var(--accent,var(--gold))}
+main.invite{width:27rem}main.result{width:min(68rem,96vw)}
+header,.row,nav,.flex{display:flex;align-items:center;gap:.7rem;justify-content:space-between}
+header,small,label,th{color:#aaaab2;font-size:.72rem;letter-spacing:.11em;text-transform:uppercase}
+header{color:var(--gold);letter-spacing:.21em}
+h1{font-size:2.45rem;letter-spacing:-.045em;margin:.8rem 0 .3rem}
+h2{margin:.25rem 0;font-size:1.45rem}p{font:1rem/1.45 Arial;color:#cacacf;margin:.35rem 0 1.2rem}
+b,em{color:var(--gold);font-style:normal}strong{color:var(--green)}
+button{border:1px solid var(--line);background:#ffffff09;color:white;font:inherit;padding:.78rem 1rem;cursor:pointer;border-radius:.55rem;transition:.15s}
+button:hover{border-color:var(--gold);color:var(--gold)}button.primary{color:var(--ink);background:linear-gradient(110deg,var(--gold),#ffb300);border:none}
+button.primary:hover{filter:brightness(1.16)}button:disabled{opacity:.38;pointer-events:none}header button,.row button{padding:.35rem .65rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.3rem 0}
+.card,.row,.band{background:#ffffff06;border:1px solid var(--line);padding:1rem;border-radius:.8rem}
+.card{display:grid;gap:.65rem;background:radial-gradient(ellipse at 100% 0%,#ffc10712,transparent 68%),#18181b}
+.card b{font-size:2rem;letter-spacing:-.04em}.card button{margin-top:.55rem}
+.row{margin:.45rem 0;padding:.75rem}.band,nav{margin-top:1rem}.band{display:flex;justify-content:space-between;gap:.8rem;flex-wrap:wrap;font-size:.9rem}
+.danger{color:var(--red)}.result h1{color:var(--accent);animation:appear .45s}
+table{width:100%;border-collapse:collapse;margin:1.3rem 0;text-align:right;font-size:.9rem}
+td,th{border-bottom:1px solid var(--line);padding:.8rem .3rem}td:first-child,th:first-child{text-align:left;max-width:13rem;overflow-wrap:anywhere}
+article,aside,footer{padding:.8rem 1.25rem;background:#0b0b0dd9;border-radius:.75rem}
+article{text-align:center;min-width:20rem;overflow:hidden}
+article label,article h2{color:var(--tone)}article h2{font-size:2.6rem;line-height:1}
+article small{color:#eee;letter-spacing:.07em}
+progress{position:absolute;bottom:0;left:0;width:100%;height:.2rem;border:0}
+progress::-webkit-progress-bar{background:#ffffff1a}progress::-webkit-progress-value{background:var(--tone);transition:width .2s linear}
+aside{right:2vw;top:29%;min-width:16rem;font-size:.85rem}
+aside div{padding:.55rem 0;border-bottom:1px solid var(--line)}aside small{letter-spacing:.03em}
+footer{right:2vw;bottom:5vh;display:flex;gap:1rem;font-size:.78rem}footer b{font-size:1.1rem}
+#feed{position:absolute;text-align:center;pointer-events:none}
+.hit{animation:pop var(--life) both;color:var(--tone);text-shadow:0 0 .8rem var(--tone);margin:.55rem;font-size:1.2rem}
+.hit small{color:white;display:block}.hit i{background:currentColor;-webkit-mask:url(assets/icons/skull.svg) center/contain no-repeat;width:2.2rem;height:2.2rem;display:inline-block;vertical-align:middle}
+.head i{outline:2px solid currentColor}.head:before{content:'⌖';display:inline-block;animation:pulse .3s infinite alternate;font-size:2rem;vertical-align:middle}
+.urgent h2{animation:pulse .6s infinite alternate}
+@keyframes appear{from{opacity:0;translate:0 .7rem}}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}12%{transform:scale(1.15)}25%,76%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-1rem)}}
+@keyframes pulse{to{opacity:.58;transform:scale(1.04)}}
+footer span+span{margin-left:.65rem}
